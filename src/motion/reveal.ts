@@ -26,7 +26,7 @@ export { gsap, ScrollTrigger };
 
 document.querySelectorAll<HTMLElement>('[data-marquee]').forEach((el) => {
   const track = el.firstElementChild as HTMLElement;
-  const fit = () => el.style.setProperty('--dur', `${track.scrollWidth / 2 / Math.max(24, innerWidth * 0.045)}s`);
+  const fit = () => el.style.setProperty('--dur', `${track.scrollWidth / 2 / Math.max(12, innerWidth * 0.032)}s`);
   fit();
   new ResizeObserver(fit).observe(track);
   new IntersectionObserver(([e]) => el.classList.toggle('is-off', !e.isIntersecting)).observe(el);
