@@ -1,2 +1,2 @@
 import { defineConfig } from 'astro/config';
-export default defineConfig({ site: 'https://cumbre.cafe', prefetch: true });
+export default defineConfig({ site: 'https://web-cafeteria-3d.vercel.app', prefetch: true });

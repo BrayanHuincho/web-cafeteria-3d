@@ -1,5 +1,7 @@
 # Cumbre · Café de especialidad
 
+**🌐 Ver sitio en vivo: [web-cafeteria-3d.vercel.app](https://web-cafeteria-3d.vercel.app)**
+
 Sitio web para una cafetería de especialidad: carta, historia del origen del café y una superficie de café interactiva en 3D.
 
 > **Nota:** este es un sitio de demostración y portafolio. El negocio, los precios, la dirección, el horario y los datos de contacto son **datos de ejemplo**.
