@@ -26,8 +26,20 @@ export { gsap, ScrollTrigger };
 
 document.querySelectorAll<HTMLElement>('[data-marquee]').forEach((el) => {
   const track = el.firstElementChild as HTMLElement;
-  const fit = () => el.style.setProperty('--dur', `${track.scrollWidth / 2 / Math.max(12, innerWidth * 0.032)}s`);
-  fit();
-  new ResizeObserver(fit).observe(track);
-  new IntersectionObserver(([e]) => el.classList.toggle('is-off', !e.isIntersecting)).observe(el);
+  let x = 0;
+  let last = 0;
+  let visible = true;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(el);
+  const step = (now: number) => {
+    const dt = last ? Math.min(now - last, 50) / 1000 : 0;
+    last = now;
+    if (visible && !document.hidden) {
+      const half = track.scrollWidth / 2;
+      const speed = Math.min(48, Math.max(14, el.clientWidth * 0.032));
+      x = (x + speed * dt) % half;
+      track.style.transform = `translate3d(${-x}px, 0, 0)`;
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 });
