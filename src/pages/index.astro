@@ -36,7 +36,7 @@ const words = ['Espresso', 'Filtrados', 'Cold brew', 'Pastelería de la casa', '
     </div>
   </section>
 
-  <div class="marquee" aria-hidden="true">
+  <div class="marquee" aria-hidden="true" data-marquee>
     <div class="marquee__track">{[...words, ...words].map((w) => <span>{w}</span>)}</div>
   </div>
 
