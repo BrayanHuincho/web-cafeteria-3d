@@ -1,0 +1,187 @@
+---
+import Base from '../layouts/Base.astro';
+import { drinks, families, topDrinks } from '../data/anatomy';
+const first = drinks.find((d) => d.id === 'latte')!;
+---
+<Base title="Anatomía" description="Elige cualquier bebida de la carta y mira de qué está hecha, capa por capa, en un vaso 3D." image="/img/iced-latte.webp">
+  <section class="ana">
+    <div class="ana__view">
+      <canvas id="glass3d" aria-label="Vaso 3D con las capas de la bebida, arrastra para girarlo" role="img"></canvas>
+      <div class="ana__nav">
+        <button type="button" id="prev" aria-label="Bebida anterior">←</button>
+        <span class="tag"><b id="idx">01</b> / {String(drinks.length).padStart(2, '0')}</span>
+        <button type="button" id="next" aria-label="Bebida siguiente">→</button>
+      </div>
+      <div class="ana__name">
+        <span class="tag" id="dFamily">{first.family}</span>
+        <strong id="dName">{first.name}</strong>
+      </div>
+    </div>
+
+    <div class="ana__side">
+      <header class="ana__head">
+        <span class="tag tag--amber">Arrastra el vaso para girarlo</span>
+        <h1>Anato<span class="amber">mía</span></h1>
+        <p>Cada bebida de la barra, capa por capa.</p>
+      </header>
+
+      <nav class="picker" aria-label="Elegir bebida">
+        <div class="picker__group picker__group--top">
+          <span class="tag tag--amber">★ Los más pedidos</span>
+          <div class="picker__list">
+            {topDrinks.map((d, n) => <button type="button" data-id={d.id} aria-pressed={d.id === first.id ? 'true' : 'false'}><em>#{n + 1}</em>{d.name}</button>)}
+          </div>
+        </div>
+        {families.map((f) => (
+          <div class="picker__group">
+            <span class="tag">{f}</span>
+            <div class="picker__list">
+              {drinks.filter((d) => d.family === f).map((d) => <button type="button" data-id={d.id} aria-pressed={d.id === first.id ? 'true' : 'false'}>{d.name}</button>)}
+            </div>
+          </div>
+        ))}
+      </nav>
+
+      <article class="detail" aria-live="polite">
+        <div class="detail__top">
+          <figure class="detail__photo">
+            <img id="dImg" src={first.img} alt={`Así se ve un ${first.name} en la barra`} width="600" height="600" />
+            <figcaption class="tag">Así se ve en la barra</figcaption>
+            <span class="detail__rank" id="dRank" hidden></span>
+          </figure>
+          <div>
+            <p class="detail__desc" id="dDesc">{first.desc}</p>
+            <p class="detail__how" id="dHow">{first.how}</p>
+          </div>
+        </div>
+        <div class="detail__steps">
+          <span class="tag">Preparación</span>
+          <ol id="dSteps">{first.steps.map((st) => <li>{st}</li>)}</ol>
+        </div>
+        <div class="detail__layers">
+          <span class="tag">Capas (de arriba hacia abajo)</span>
+          <ul id="dLayers"></ul>
+        </div>
+        <dl class="detail__stats">
+          <div><dt class="tag">Tamaño</dt><dd><b id="sMl">{first.ml}</b> ml</dd></div>
+          <div><dt class="tag">Cafeína</dt><dd><b id="sMg">{first.caffeine}</b> mg</dd></div>
+          <div><dt class="tag">Calorías</dt><dd><b id="sKcal">{first.kcal}</b> kcal</dd></div>
+          <div class="price"><dt class="tag">En barra</dt><dd><b id="sPrice">S/{first.price}</b></dd></div>
+        </dl>
+        <small class="detail__note">Valores aproximados, solo como referencia.</small>
+      </article>
+    </div>
+  </section>
+  <script type="application/json" id="drinksData" set:html={JSON.stringify(drinks)} />
+</Base>
+
+<style>
+  .ana { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); min-height: 100vh; }
+  .ana__view { position: sticky; top: 0; height: 100vh; height: 100dvh; border-right: 1px solid var(--rule); }
+  .ana__view canvas { width: 100%; height: 100%; display: block; }
+  .ana__nav { position: absolute; top: 96px; left: 28px; display: flex; align-items: center; gap: 14px; }
+  .ana__nav button { width: 44px; height: 44px; border: 1px solid var(--rule); background: rgba(13,10,8,.5); font-size: 18px; transition: border-color .3s, color .3s; }
+  .ana__nav button:hover { border-color: var(--amber); color: var(--amber); }
+  .ana__nav b { color: var(--bone); font-weight: 600; }
+  .ana__name { position: absolute; left: 28px; right: 28px; bottom: 28px; display: grid; gap: 8px; pointer-events: none; }
+  .ana__name strong { font-family: var(--display); font-weight: 800; font-size: clamp(52px, 6vw, 96px); text-transform: uppercase; line-height: .9; }
+  .ana__side { display: grid; align-content: start; gap: 30px; padding: 110px clamp(20px, 4vw, 60px) 60px; }
+  .ana__head { display: grid; gap: 10px; padding-bottom: 24px; border-bottom: 1px solid var(--rule); }
+  .ana__head h1 { font-size: clamp(64px, 8vw, 128px); }
+  .ana__head p { color: var(--bone-2); }
+  .picker { display: grid; gap: 16px; }
+  .picker__group { display: grid; gap: 8px; }
+  .picker__list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .picker button { height: 42px; padding: 0 14px; border: 1px solid var(--rule); background: none; font-family: var(--display); font-weight: 700; font-size: 19px; text-transform: uppercase; transition: border-color .3s, background .3s, color .3s; }
+  .picker button:hover { border-color: var(--bone-2); }
+  .picker button[aria-pressed=true] { background: var(--bone); color: var(--ink); border-color: var(--bone); }
+  .detail { display: grid; gap: 22px; padding-top: 26px; border-top: 1px solid var(--rule); }
+  .picker button em { font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--amber); margin-right: 6px; }
+  .picker button[aria-pressed=true] em { color: #a34400; }
+  .picker__group--top { padding: 14px; border: 1px solid rgba(255,122,26,.35); background: rgba(255,122,26,.05); }
+  .detail__top { display: grid; grid-template-columns: 170px 1fr; gap: 20px; align-items: start; }
+  .detail__photo { position: relative; display: grid; gap: 8px; }
+  .detail__photo img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; transition: opacity .3s; }
+  .detail__rank { position: absolute; top: 8px; left: 8px; padding: 4px 8px; background: var(--amber); color: var(--ink); font-family: var(--mono); font-size: 11px; font-weight: 600; }
+  .detail__desc { font-size: 20px; line-height: 1.35; }
+  .detail__how { margin-top: 10px; font-family: var(--mono); font-size: 12.5px; color: var(--bone-2); }
+  .detail__steps ol { list-style: none; counter-reset: st; display: grid; gap: 0; margin-top: 10px; border-top: 1px solid var(--rule); }
+  .detail__steps :global(li) { counter-increment: st; display: grid; grid-template-columns: 34px 1fr; padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
+  .detail__steps :global(li)::before { content: '0' counter(st); font-family: var(--mono); font-size: 12px; color: var(--amber); padding-top: 2px; }
+  .detail__layers ul { list-style: none; display: grid; gap: 6px; margin-top: 10px; }
+  .detail__layers :global(li) { display: grid; grid-template-columns: 14px 1fr auto; gap: 12px; align-items: center; font-size: 15px; }
+  .detail__layers :global(i) { width: 14px; height: 14px; background: var(--c); }
+  .detail__layers :global(li > span) { position: relative; }
+  .detail__layers :global(em) { font-style: normal; font-family: var(--mono); font-size: 12px; color: var(--bone-2); }
+  .detail__layers :global(s) { display: block; height: 2px; margin-top: 5px; background: var(--c); width: var(--w); transition: width .6s var(--ease); }
+  .detail__stats { display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--rule); }
+  .detail__stats div { padding: 14px 0; }
+  .detail__stats div + div { padding-left: 14px; border-left: 1px solid var(--rule); }
+  .detail__stats dd { font-family: var(--mono); font-size: 12px; color: var(--bone-2); }
+  .detail__stats b { font-family: var(--display); font-weight: 800; font-size: 34px; color: var(--bone); }
+  .detail__stats .price b { color: var(--amber); }
+  .detail__note { font-size: 12px; color: var(--bone-2); }
+  .bump-num { animation: bumpNum .5s var(--ease); display: inline-block; }
+  @keyframes bumpNum { 30% { color: var(--amber); transform: translateY(-4px); } }
+  @media (max-width: 960px) {
+    .ana { grid-template-columns: 1fr; }
+    .ana__view { position: relative; height: 64vh; border-right: 0; border-bottom: 1px solid var(--rule); }
+    .ana__view canvas { position: absolute; top: 76px; height: calc(100% - 76px); }
+    .ana__nav { top: auto; bottom: 20px; left: auto; right: 16px; }
+    .ana__name { left: 16px; right: 16px; bottom: 16px; }
+    .ana__side { padding-top: 34px; }
+    .detail__stats { grid-template-columns: 1fr 1fr; }
+    .detail__top { grid-template-columns: 120px 1fr; }
+    .detail__stats div:nth-child(3) { padding-left: 0; border-left: 0; }
+  }
+</style>
+
+<script>
+  import { createGlass } from '../scene/glass';
+  import type { FullDrink } from '../data/anatomy';
+  import { $, $$ } from '../lib/dom';
+
+  const drinks: FullDrink[] = JSON.parse($('#drinksData')!.textContent!);
+  const glass = createGlass($<HTMLCanvasElement>('#glass3d')!);
+  const buttons = $$<HTMLButtonElement>('.picker button');
+  let i = Math.max(0, drinks.findIndex((d) => d.id === (new URLSearchParams(location.search).get('b') ?? 'latte')));
+
+  const bump = (id: string, v: string) => {
+    const el = $('#' + id)!; if (el.textContent === v) return;
+    el.textContent = v; el.classList.remove('bump-num'); void el.offsetWidth; el.classList.add('bump-num');
+  };
+
+  const show = (n: number, pour = true) => {
+    i = (n + drinks.length) % drinks.length;
+    const d = drinks[i];
+    glass.setLayers(d.layers, { iced: !!d.iced, size: d.size ?? 1 });
+    if (pour) glass.pour(d.layers[d.layers.length > 1 ? d.layers.length - 2 : 0].color);
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === d.id)));
+    $('#idx')!.textContent = String(i + 1).padStart(2, '0');
+    $('#dFamily')!.textContent = d.family + (d.iced ? ' · con hielo' : '');
+    $('#dName')!.textContent = d.name;
+    $('#dDesc')!.textContent = d.desc;
+    $('#dHow')!.textContent = d.how;
+    $('#dSteps')!.innerHTML = d.steps.map((st) => `<li>${st}</li>`).join('');
+    const img = $<HTMLImageElement>('#dImg')!;
+    if (!img.src.endsWith(d.img)) { img.style.opacity = '0'; img.onload = () => (img.style.opacity = '1'); img.src = d.img; img.alt = `Así se ve un ${d.name} en la barra`; }
+    const rank = $('#dRank')!; rank.hidden = !d.rank; rank.textContent = d.rank ? `#${d.rank} más pedido` : '';
+    const total = d.layers.reduce((s, l) => s + l.amount, 0);
+    $('#dLayers')!.innerHTML = [...d.layers].reverse().map((l) => {
+      const ml = Math.round((l.amount / total) * d.ml);
+      return `<li style="--c:${l.color}"><i></i><span>${l.label}<s style="--w:${Math.round((l.amount / total) * 100)}%"></s></span><em>${ml} ml</em></li>`;
+    }).join('') + (d.iced ? '<li style="--c:#cfe6ef"><i></i><span>Hielo<s style="--w:20%"></s></span><em>—</em></li>' : '');
+    bump('sMl', String(d.ml)); bump('sMg', String(d.caffeine)); bump('sKcal', String(d.kcal)); bump('sPrice', `S/${d.price}`);
+    const u = new URL(location.href); u.searchParams.set('b', d.id); history.replaceState(null, '', u);
+  };
+
+  buttons.forEach((b) => b.addEventListener('click', () => show(drinks.findIndex((d) => d.id === b.dataset.id))));
+  $('#prev')!.addEventListener('click', () => show(i - 1));
+  $('#next')!.addEventListener('click', () => show(i + 1));
+  addEventListener('keydown', (e) => {
+    if ((e.target as HTMLElement).closest('input, textarea')) return;
+    if (e.key === 'ArrowRight') show(i + 1);
+    if (e.key === 'ArrowLeft') show(i - 1);
+  });
+  show(i, false);
+</script>

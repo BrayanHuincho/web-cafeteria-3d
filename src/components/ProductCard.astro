@@ -1,0 +1,21 @@
+---
+import type { Product } from '../lib/types';
+interface Props { p: Product; n: number; eager?: boolean }
+const { p, n, eager = false } = Astro.props;
+---
+<li class="row" data-cat={p.cat} data-search={`${p.name} ${p.desc} ${p.cat} ${(p.notes ?? []).join(' ')}`.toLowerCase()}>
+  <span class="row__n">{String(n).padStart(2, '0')}</span>
+  <div class="row__main">
+    <div class="row__img"><img src={p.img.replace("/img/", "/img/t/")} alt={p.name} width="200" height="200" loading={eager ? 'eager' : 'lazy'} decoding="async" /></div>
+    <div>
+      <h3>{p.name}</h3>
+      <p>{p.desc}</p>
+      <div class="row__meta">
+        <span>{p.cat}</span>
+        {p.tag && <span class="hot">{p.tag}</span>}
+        {p.notes?.map((x) => <span>{x}</span>)}
+      </div>
+    </div>
+  </div>
+  <div class="row__price"><strong>S/{p.price}</strong><small>{p.unit}</small></div>
+</li>

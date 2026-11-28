@@ -1,0 +1,28 @@
+---
+import { business } from '../config/business';
+const links = [
+  { href: '/', label: 'Inicio' },
+  { href: '/carta', label: 'Carta' },
+  { href: '/anatomia', label: 'Anatomía' },
+  { href: '/origen', label: 'Origen' },
+  { href: '/visitanos', label: 'Visítanos' },
+];
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (h: string) => (h === path ? 'page' : undefined);
+---
+<header class="nav" id="nav">
+  <div class="nav__bar">
+    <a class="logo" href="/" aria-label={`${business.name}, inicio`}>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 27 12 9l5 8 4-6 9 16Z" fill="#ff7a1a" /><path d="m10 13 2-4 2.6 4.2" fill="none" stroke="#0d0a08" stroke-width="1.6" /></svg>
+      {business.name}
+    </a>
+    <nav class="nav__links" aria-label="Principal">
+      {links.map((l) => <a href={l.href} aria-current={current(l.href)}>{l.label}</a>)}
+    </nav>
+    <a class="navcta" href="/visitanos"><span class="status" data-status>Horario</span><b>Cómo llegar →</b></a>
+    <button class="menubtn" id="menuBtn" aria-label="Menú" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
+  </div>
+</header>
+<nav class="mnav" id="mnav" aria-label="Menú móvil">
+  {links.map((l, i) => <a href={l.href} aria-current={current(l.href)}>{l.label}<small>0{i + 1}</small></a>)}
+</nav>

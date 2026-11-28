@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { methods, origins, steps } from '../data/origins';
+---
+<Base title="Origen" description="De dónde viene nuestro café: fincas de Cajamarca, Cusco y Puno, compra directa y tueste semanal en Lima." image="/img/granos.webp">
+  <PageHead title="El " accent="origen" tag="12 fincas · 3 regiones" text="Conocemos a cada familia productora y le pagamos lo que su café vale." />
+
+  <section class="wrap">
+    {origins.map((o, i) => (
+      <article class="lot" data-reveal>
+        <span class="lot__n">0{i + 1}</span>
+        <div class="lot__img"><img src={o.img} alt="" loading="lazy" width="900" height="700" /></div>
+        <div class="lot__body">
+          <span class="tag tag--amber">{o.region}</span>
+          <h2>{o.region}</h2>
+          <p class="lot__farm">{o.farm}</p>
+          <dl class="spec">
+            <div><dt class="tag">Altura</dt><dd>{o.altitude}</dd></div>
+            <div><dt class="tag">Variedad</dt><dd>{o.variety}</dd></div>
+            <div><dt class="tag">Proceso</dt><dd>{o.process}</dd></div>
+          </dl>
+          <p class="lot__notes"><span class="tag">En taza</span>{o.notes}</p>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <section class="wrap process">
+    <span class="tag tag--amber" data-reveal>El proceso</span>
+    <ol>
+      {steps.map((s, i) => <li data-reveal={i * 0.06}><span>0{i + 1}</span><h3>{s.t}</h3><p>{s.d}</p></li>)}
+    </ol>
+  </section>
+
+  <section class="wrap methods">
+    <span class="tag tag--amber" data-reveal>Métodos de la barra</span>
+    <div class="methods__grid">
+      {methods.map((m, i) => (
+        <article data-reveal={i * 0.08}>
+          <img src={m.img} alt={m.name} loading="lazy" width="600" height="800" />
+          <h3>{m.name}</h3>
+          <dl><div><dt class="tag">Proporción</dt><dd>{m.ratio}</dd></div><div><dt class="tag">Tiempo</dt><dd>{m.time}</dd></div></dl>
+        </article>
+      ))}
+    </div>
+    <a class="btn btn--amber" href="/carta?cat=Café+en+grano" data-reveal>Llévate el café a casa <span class="arr">→</span></a>
+  </section>
+</Base>
+
+<style>
+  .lot { display: grid; grid-template-columns: 70px 1fr 1fr; gap: 40px; padding: 60px 0; border-bottom: 1px solid var(--rule); }
+  .lot__n { font-family: var(--mono); font-size: 13px; color: var(--bone-2); }
+  .lot__img { overflow: hidden; aspect-ratio: 4 / 3.2; }
+  .lot__img img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.8); transition: transform 1.4s var(--ease), filter .6s; }
+  .lot:hover .lot__img img { transform: scale(1.05); filter: none; }
+  .lot__body { display: grid; align-content: start; gap: 14px; }
+  .lot h2 { font-size: clamp(64px, 8vw, 130px); }
+  .lot__farm { color: var(--bone-2); font-size: 17px; }
+  .spec { display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--rule); margin-top: 10px; }
+  .spec div { padding: 14px 0; }
+  .spec dd { font-family: var(--display); font-weight: 800; font-size: 26px; text-transform: uppercase; margin-top: 4px; }
+  .lot__notes { display: grid; gap: 6px; font-family: var(--display); font-weight: 700; font-size: 30px; text-transform: uppercase; color: var(--amber); line-height: 1; }
+  .process { padding-top: 140px; }
+  .process ol { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 30px; border-top: 1px solid var(--rule); }
+  .process li { padding: 30px 24px 0 0; border-right: 1px solid var(--rule); }
+  .process li + li { padding-left: 24px; }
+  .process li:last-child { border-right: 0; }
+  .process li span { font-family: var(--display); font-weight: 900; font-size: 90px; line-height: 1; color: transparent; -webkit-text-stroke: 1.2px var(--amber); }
+  .process h3 { font-size: 34px; margin: 14px 0 10px; }
+  .process p { color: var(--bone-2); font-size: 15px; }
+  .methods { padding-top: 140px; display: grid; gap: 30px; justify-items: start; }
+  .methods__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; }
+  .methods article { display: grid; gap: 14px; }
+  .methods img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; filter: saturate(.85); }
+  .methods h3 { font-size: 46px; }
+  .methods dl { display: flex; gap: 30px; }
+  .methods dd { font-family: var(--mono); font-size: 15px; margin-top: 4px; }
+  @media (max-width: 960px) {
+    .lot { grid-template-columns: 1fr; gap: 20px; padding: 40px 0; }
+    .lot__n { display: none; }
+    .process ol, .methods__grid { grid-template-columns: 1fr; }
+    .process li, .process li + li { padding: 24px 0; border-right: 0; border-bottom: 1px solid var(--rule); }
+    .process, .methods { padding-top: 90px; }
+  }
+</style>

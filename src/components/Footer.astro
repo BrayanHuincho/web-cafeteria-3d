@@ -1,0 +1,96 @@
+---
+import { business } from '../config/business';
+import { dayLong, hourLabel } from '../lib/format';
+const order = [1, 2, 3, 4, 5, 6, 0];
+---
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__cta">
+      <p class="foot__invite">¿Un café?<br /><span class="amber">Te esperamos.</span></p>
+      <div class="foot__btns">
+        <a class="btn btn--amber" href="/visitanos">Cómo llegar <span class="arr">→</span></a>
+        <a class="btn btn--ghost" href={business.mapsUrl} target="_blank" rel="noopener">Abrir en Maps</a>
+      </div>
+    </div>
+
+    <div class="foot__grid">
+      <div class="foot__col">
+        <h4>Dirección</h4>
+        <p class="foot__addr">{business.address}</p>
+        <span class="status" data-status>Horario</span>
+      </div>
+      <div class="foot__col">
+        <h4>Horario</h4>
+        <ul class="foot__hours">
+          {order.map((d) => { const h = business.hours[d]; return <li data-day={d}><span>{dayLong[d].slice(0, 3)}</span><span>{h ? `${hourLabel(h.open)} – ${hourLabel(h.close)}` : 'Cerrado'}</span></li>; })}
+        </ul>
+      </div>
+      <div class="foot__col">
+        <h4>Sitio</h4>
+        <ul class="foot__links">
+          <li><a href="/carta">Carta</a></li>
+          <li><a href="/anatomia">Anatomía</a></li>
+          <li><a href="/origen">Origen</a></li>
+          <li><a href="/visitanos">Visítanos</a></li>
+        </ul>
+      </div>
+      <div class="foot__col">
+        <h4>Contacto</h4>
+        <ul class="foot__links">
+          <li><a href={`https://wa.me/${business.whatsapp}`} target="_blank" rel="noopener">WhatsApp</a></li>
+          <li><a href={business.instagram} target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href={`mailto:${business.email}`}>Correo</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap foot__brand">
+  <svg class="foot__word" viewBox="0 0 1000 232" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+    <text x="0" y="226" textLength="1000" lengthAdjust="spacingAndGlyphs">{business.name.toUpperCase()}</text>
+  </svg>
+  <p class="tag">Tostaduría &amp; barra<br />de café de especialidad</p>
+  </div>
+
+  <div class="wrap foot__base"><span>© {new Date().getFullYear()} {business.name} · Tostaduría y barra</span><span>12°07′S · 77°01′O · Lima</span></div>
+</footer>
+
+<style>
+  .foot { margin-top: 160px; border-top: 1px solid var(--rule); overflow: hidden; }
+  .foot__cta { display: flex; justify-content: space-between; align-items: end; gap: 30px; padding: 70px 0 60px; border-bottom: 1px solid var(--rule); }
+  .foot__invite { font-family: var(--display); font-weight: 800; font-size: clamp(54px, 7vw, 112px); line-height: 1.04; text-transform: uppercase; }
+  .foot__btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .foot__grid { display: grid; grid-template-columns: 1fr 1.3fr .8fr .8fr; }
+  .foot__col { display: grid; align-content: start; gap: 14px; padding: 36px 28px 40px; border-right: 1px solid var(--rule); }
+  .foot__col:first-child { padding-left: 0; }
+  .foot__col:last-child { border-right: 0; }
+  .foot h4 { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .1em; color: var(--bone-2); }
+  .foot__addr { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1; text-transform: uppercase; }
+  .foot__hours { list-style: none; display: grid; gap: 7px; }
+  .foot__hours li { display: flex; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 12px; color: var(--bone-2); }
+  .foot__hours li.today { color: var(--amber); }
+  .foot__links { list-style: none; display: grid; gap: 6px; }
+  .foot__links a { font-family: var(--display); font-weight: 700; font-size: 26px; text-transform: uppercase; line-height: 1.1; transition: color .3s, padding .4s var(--ease); }
+  .foot__links a:hover { color: var(--amber); padding-left: 8px; }
+  .foot__brand { display: flex; justify-content: space-between; align-items: end; gap: 30px; padding-top: 40px; }
+  .foot__word { display: block; width: min(640px, 70%); height: auto; }
+  .foot__brand .tag { text-align: right; }
+  .foot__word text { font-family: var(--display); font-weight: 900; font-size: 300px; fill: var(--amber); }
+  .foot__base { display: flex; justify-content: space-between; gap: 20px; padding: 20px 0 28px; font-family: var(--mono); font-size: 11px; color: var(--bone-2); text-transform: uppercase; letter-spacing: .06em; }
+  @media (max-width: 960px) {
+    .foot { margin-top: 110px; }
+    .foot__cta { flex-direction: column; align-items: start; padding: 50px 0 40px; }
+    .foot__grid { grid-template-columns: 1fr 1fr; }
+    .foot__col { padding: 26px 18px 28px 0; border-right: 0; border-bottom: 1px solid var(--rule); }
+    .foot__col:nth-child(even) { padding-left: 18px; border-left: 1px solid var(--rule); }
+  }
+  @media (max-width: 560px) {
+    .foot__grid { grid-template-columns: 1fr; }
+    .foot__col:nth-child(even) { padding-left: 0; border-left: 0; }
+    .foot__base { flex-direction: column; }
+  }
+</style>
+
+<script>
+  document.querySelector(`.foot__hours li[data-day="${new Date().getDay()}"]`)?.classList.add('today');
+</script>

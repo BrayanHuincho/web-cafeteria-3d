@@ -1,0 +1,22 @@
+---
+interface Props { title: string; accent: string; tag: string; text: string }
+const { title, accent, tag, text } = Astro.props;
+---
+<header class="chead wrap">
+  <h1>{title}<span class="amber">{accent}</span></h1>
+  <div class="chead__side">
+    <span class="tag">{tag}</span>
+    <p>{text}</p>
+  </div>
+</header>
+
+<style>
+  .chead { display: flex; justify-content: space-between; align-items: end; gap: 30px; padding: 120px 0 26px; border-bottom: 1px solid var(--rule); }
+  .chead h1 { font-size: clamp(64px, 8vw, 128px); }
+  .chead__side { display: grid; gap: 8px; justify-items: end; text-align: right; max-width: 36ch; }
+  .chead__side p { color: var(--bone-2); font-size: 15px; }
+  @media (max-width: 960px) {
+    .chead { flex-direction: column; align-items: start; gap: 10px; padding: 104px 0 20px; }
+    .chead__side { justify-items: start; text-align: left; }
+  }
+</style>

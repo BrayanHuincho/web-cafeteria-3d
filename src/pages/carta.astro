@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { categories, products } from '../data/menu';
+---
+<Base title="Carta" description="Espressos, filtrados, bebidas frías, pastelería y café en grano. Los precios de nuestra barra en Miraflores." image="/img/flatlay.webp">
+  <PageHead title="La " accent="carta" tag={`${products.length} productos · precios en soles`} text="Todo se prepara al momento en la barra. Pasa a probarlo." />
+
+  <div class="tools">
+    <div class="wrap tools__in">
+      <div class="tabs" role="group" aria-label="Filtrar por categoría">
+        <button class="tab" aria-pressed="true" data-cat="Todo">Todo<sup>{products.length}</sup></button>
+        {categories.map((c) => <button class="tab" aria-pressed="false" data-cat={c}>{c}<sup>{products.filter((p) => p.cat === c).length}</sup></button>)}
+      </div>
+      <label class="search">
+        <span class="tag">Buscar</span>
+        <input id="search" type="search" placeholder="latte, frío, croissant…" aria-label="Buscar en la carta" />
+      </label>
+    </div>
+  </div>
+
+  <section class="wrap">
+    <ul class="menu" id="menu">{products.map((p, i) => <ProductCard p={p} n={i + 1} eager={i < 5} />)}</ul>
+    <p class="empty" id="empty" hidden>Nada con esa búsqueda. Prueba otra palabra.</p>
+  </section>
+</Base>
+
+<style>
+  .tools { position: sticky; top: 76px; z-index: 10; background: rgba(13,10,8,.85); backdrop-filter: blur(14px); border-bottom: 1px solid var(--rule); }
+  .tools__in { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+  .tabs { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { position: relative; flex-shrink: 0; height: 58px; padding: 0 16px; border: 0; background: none; font-family: var(--display); font-weight: 800; font-size: 22px; text-transform: uppercase; color: var(--bone-2); transition: color .3s; }
+  .tab sup { font-family: var(--mono); font-size: 10px; font-weight: 500; margin-left: 3px; vertical-align: super; }
+  .tab::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: -1px; height: 2px; background: var(--amber); transform: scaleX(0); transition: transform .5s var(--ease); }
+  .tab:hover { color: var(--bone); }
+  .tab[aria-pressed=true] { color: var(--bone); }
+  .tab[aria-pressed=true]::after { transform: scaleX(1); }
+  .search { display: flex; align-items: center; gap: 12px; flex: 0 1 300px; height: 42px; padding: 0 14px; border: 1px solid var(--rule); transition: border-color .3s; }
+  .search:focus-within { border-color: var(--amber); }
+  .search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font-size: 15px; }
+  .menu { margin-top: 0; border-top: 0; }
+  .empty { padding: 80px 0; text-align: center; color: var(--bone-2); font-family: var(--mono); font-size: 13px; }
+  @media (max-width: 960px) {
+    .tools { top: 76px; }
+    .tools__in { flex-direction: column; align-items: stretch; gap: 0; padding-bottom: 10px; }
+    .tab { height: 50px; font-size: 19px; padding: 0 12px; }
+    .search { flex-basis: auto; }
+  }
+</style>
+
+<script>
+  import { $, $$ } from '../lib/dom';
+  import { gsap } from '../motion/reveal';
+
+  const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const rows = $$('.row'), tabs = $$<HTMLButtonElement>('.tab');
+  rows.forEach((r) => { r.dataset.search = plain(r.dataset.search!); });
+  let cat = new URLSearchParams(location.search).get('cat') || 'Todo', q = '';
+
+  const apply = (animate = true) => {
+    const shown = rows.filter((r) => {
+      const ok = (cat === 'Todo' || r.dataset.cat === cat) && (!q || r.dataset.search!.includes(q));
+      r.classList.toggle('is-hidden', !ok); return ok;
+    });
+    tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.cat === cat)));
+    $('#empty')!.hidden = shown.length > 0;
+    if (animate) gsap.fromTo(shown, { opacity: 0, x: -20 }, { opacity: 1, x: 0, stagger: 0.03, duration: 0.6, ease: 'expo.out' });
+  };
+
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    cat = t.dataset.cat!;
+    const u = new URL(location.href); cat === 'Todo' ? u.searchParams.delete('cat') : u.searchParams.set('cat', cat);
+    history.replaceState(null, '', u);
+    apply();
+  }));
+  $<HTMLInputElement>('#search')!.addEventListener('input', (e) => { q = plain((e.target as HTMLInputElement).value.trim()); apply(); });
+  apply(false);
+</script>

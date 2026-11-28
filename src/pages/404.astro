@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Página no encontrada" description="Esta página no existe.">
+  <section class="nf wrap">
+    <span class="tag tag--amber">Error 404</span>
+    <h1>Taza<br /><span class="outline">vacía</span></h1>
+    <p class="lead">La página que buscas no existe o cambió de lugar.</p>
+    <div><a class="btn btn--amber" href="/">Volver al inicio</a> <a class="btn btn--ghost" href="/carta">Ver la carta</a></div>
+  </section>
+</Base>
+<style>
+  .nf { min-height: 80vh; display: grid; align-content: center; gap: 22px; padding-top: 120px; }
+  .nf h1 { font-size: clamp(90px, 18vw, 280px); }
+  .nf div { display: flex; flex-wrap: wrap; gap: 10px; }
+</style>

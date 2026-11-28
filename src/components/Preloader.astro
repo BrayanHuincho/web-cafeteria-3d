@@ -1,0 +1,45 @@
+---
+import { business } from '../config/business';
+---
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__half loader__half--top"></div>
+  <div class="loader__half loader__half--bottom"></div>
+  <div class="loader__center">
+    <svg class="loader__mark" viewBox="0 0 64 48">
+      <defs><clipPath id="peak"><path d="M2 46 26 6l11 18 8-12 17 34Z" /></clipPath></defs>
+      <path d="M2 46 26 6l11 18 8-12 17 34Z" fill="none" stroke="rgba(239,230,216,.25)" stroke-width="1.5" />
+      <g clip-path="url(#peak)"><rect class="loader__fill" x="0" y="0" width="64" height="48" /></g>
+    </svg>
+    <span class="loader__word">{business.name}</span>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var el = document.getElementById('loader');
+    var nav = (performance.getEntriesByType('navigation')[0] || {}).type;
+    var internal = nav !== 'reload' && document.referrer.indexOf(location.origin) === 0;
+    if (internal || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('loader-off'); el.remove(); window.__loaderMs = 0; return;
+    }
+    window.__loaderMs = 900;
+    setTimeout(function () { el.classList.add('done'); setTimeout(function () { el.remove(); }, 700); }, 750);
+  })();
+</script>
+
+<style>
+  .loader { display: none; }
+  :global(html.js:not(.loader-off)) .loader { position: fixed; inset: 0; z-index: 200; display: block; pointer-events: none; }
+  .loader__half { position: absolute; left: 0; right: 0; height: 50.5%; background: var(--ink); transition: transform .7s cubic-bezier(.76, 0, .24, 1); }
+  .loader__half--top { top: 0; }
+  .loader__half--bottom { bottom: 0; }
+  .loader.done .loader__half--top { transform: translateY(-100%); }
+  .loader.done .loader__half--bottom { transform: translateY(100%); }
+  .loader__center { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; transition: opacity .25s; }
+  .loader.done .loader__center { opacity: 0; }
+  .loader__mark { width: 84px; height: 63px; }
+  .loader__fill { fill: var(--amber); transform: translateY(100%); animation: fill .65s cubic-bezier(.65, 0, .35, 1) forwards; }
+  @keyframes fill { to { transform: translateY(0); } }
+  .loader__word { font-family: var(--display); font-weight: 900; font-size: 30px; letter-spacing: .3em; text-transform: uppercase; color: var(--bone); padding-left: .3em; opacity: 0; animation: word .4s .3s ease forwards; }
+  @keyframes word { from { letter-spacing: .6em; } to { opacity: 1; } }
+</style>

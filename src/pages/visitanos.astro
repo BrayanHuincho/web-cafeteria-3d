@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { business } from '../config/business';
+import { dayLong, hourLabel } from '../lib/format';
+const order = [1, 2, 3, 4, 5, 6, 0];
+const faqs = [
+  { q: '¿Puedo trabajar con laptop?', a: 'Sí. Tenemos wifi gratis y enchufes en la barra larga. De lunes a viernes antes de las 11 a. m. es el mejor momento.' },
+  { q: '¿Aceptan mascotas?', a: 'En la terraza, siempre. Les damos agua y una galleta.' },
+  { q: '¿Atienden eventos u oficinas?', a: 'Sí, llevamos café filtrado en termos y pastelería. Escríbenos por WhatsApp y coordinamos.' },
+  { q: '¿Qué medios de pago aceptan?', a: 'Efectivo, tarjetas, Yape y Plin.' },
+  { q: '¿Tienen leches vegetales?', a: 'Avena y almendra, sin costo extra en el café filtrado y con +S/ 3 en bebidas con espresso.' },
+];
+---
+<Base title="Visítanos" description={`Horario, dirección y cómo llegar a ${business.name} en Miraflores. Escríbenos por WhatsApp.`} image="/img/terraza.webp">
+  <PageHead title="Visí" accent="tanos" tag="Larco 742 · Miraflores" text={`${business.address}. A dos cuadras del Parque Kennedy.`} />
+
+  <section class="wrap info">
+    <div class="map" data-reveal>
+      <iframe src={business.mapsEmbed} title={`Mapa de ${business.name}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div class="map__card">
+        <span class="tag tag--amber">Estás a un café de aquí</span>
+        <strong>Av. Larco 742</strong>
+        <p>Miraflores · a dos cuadras del Parque Kennedy</p>
+        <div class="map__btns">
+          <a class="btn btn--amber" href={business.mapsUrl} target="_blank" rel="noopener">Cómo llegar <span class="arr">→</span></a>
+          <a class="btn btn--ghost" href={`https://waze.com/ul?q=${encodeURIComponent(business.address)}`} target="_blank" rel="noopener">Waze</a>
+        </div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="box" data-reveal>
+        <div class="box__head"><h2>Horario</h2><span class="status" data-status>Horario</span></div>
+        <ul class="hours">
+          {order.map((d) => { const h = business.hours[d]; return <li data-day={d}><span>{dayLong[d]}</span><b>{h ? `${hourLabel(h.open)} – ${hourLabel(h.close)}` : 'Cerrado'}</b></li>; })}
+        </ul>
+      </div>
+      <div class="box" data-reveal>
+        <h2>Escríbenos</h2>
+        <form id="contact" class="contact">
+          <label class="fld">Tu nombre<input name="name" required autocomplete="name" /></label>
+          <label class="fld">Mensaje<textarea name="msg" required placeholder="Ej.: ¿Tienen mesa para 6 el sábado?"></textarea></label>
+          <button class="btn btn--wa" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z" /></svg>Enviar por WhatsApp</button>
+        </form>
+              </div>
+    </div>
+  </section>
+
+  <section class="wrap faq">
+    <h2 data-reveal>Preguntas frecuentes</h2>
+    <div>
+      {faqs.map((f) => <details data-reveal><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .info { display: grid; grid-template-columns: 1.3fr 1fr; gap: 0; margin-top: 60px; border: 1px solid var(--rule); }
+  .map { position: relative; min-height: 600px; overflow: hidden; background: var(--ink-3); border-right: 1px solid var(--rule); }
+  .map iframe { position: absolute; left: 0; top: -180px; width: 100%; height: calc(100% + 360px); border: 0; filter: invert(.9) hue-rotate(180deg) saturate(1.25) brightness(.95) contrast(.95); }
+  .map__card { position: absolute; z-index: 3; left: 20px; bottom: 20px; right: 20px; max-width: 400px; display: grid; gap: 8px; padding: 22px; background: rgba(13,10,8,.88); backdrop-filter: blur(10px); border: 1px solid var(--rule); }
+  .map__card strong { font-family: var(--display); font-weight: 800; font-size: 44px; line-height: .95; text-transform: uppercase; }
+  .map__card p { color: var(--bone-2); font-size: 14px; }
+  .map__btns { display: flex; gap: 8px; margin-top: 8px; }
+  .map__btns .btn { height: 46px; padding: 0 18px; }
+  .side { display: grid; }
+  .box { padding: 30px; }
+  .box + .box { border-top: 1px solid var(--rule); }
+  .box h2 { font-size: 46px; margin-bottom: 18px; }
+  .box__head { display: flex; justify-content: space-between; align-items: baseline; }
+  .hours { list-style: none; }
+  .hours li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: 13px; }
+  .hours li.today { color: var(--amber); }
+  .hours li.today span::after { content: ' · hoy'; }
+  .contact { display: grid; gap: 12px; }
+  .maps { width: 100%; margin-top: 10px; }
+  .faq { display: grid; grid-template-columns: 1fr 1.6fr; gap: 50px; padding-top: 140px; }
+  .faq h2 { font-size: clamp(60px, 8vw, 130px); }
+  details { border-bottom: 1px solid var(--rule); }
+  details:first-child { border-top: 1px solid var(--rule); }
+  summary { list-style: none; display: flex; justify-content: space-between; gap: 20px; padding: 24px 0; font-family: var(--display); font-weight: 700; font-size: 28px; text-transform: uppercase; line-height: 1; cursor: pointer; transition: color .3s; }
+  summary:hover { color: var(--amber); }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-family: var(--mono); font-weight: 400; color: var(--amber); transition: transform .4s var(--ease); }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { padding: 0 0 24px; color: var(--bone-2); max-width: 60ch; }
+  @media (max-width: 960px) {
+    .info, .faq { grid-template-columns: 1fr; }
+    .map { border-right: 0; border-bottom: 1px solid var(--rule); }
+    .map { min-height: 480px; }
+    .faq { gap: 20px; padding-top: 90px; }
+    .box { padding: 22px; }
+  }
+</style>
+
+<script>
+  import { $ } from '../lib/dom';
+  import { waLink } from '../lib/whatsapp';
+  document.querySelector(`.hours li[data-day="${new Date().getDay()}"]`)?.classList.add('today');
+  const f = $<HTMLFormElement>('#contact')!;
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = new FormData(f);
+    window.open(waLink(`Hola, soy ${d.get('name')}. ${d.get('msg')}`), '_blank', 'noopener');
+  });
+</script>
