@@ -103,8 +103,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 800; text-transform: 
 
 .marquee { overflow: hidden; border-block: 1px solid var(--rule); padding: 18px 0; white-space: nowrap; }
 .marquee__track { display: inline-flex; gap: 40px; animation: marquee var(--dur, 60s) linear infinite; will-change: transform; }
-.marquee:not(.is-on) .marquee__track { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .marquee__track { animation: none; } }
+.marquee.is-off .marquee__track { animation-play-state: paused; }
 .marquee span { font-family: var(--display); font-weight: 800; font-size: clamp(40px, 6vw, 84px); text-transform: uppercase; line-height: 1; }
 .marquee span:nth-child(even) { color: transparent; -webkit-text-stroke: 1.2px var(--bone-2); }
 @keyframes marquee { to { transform: translateX(-50%); } }

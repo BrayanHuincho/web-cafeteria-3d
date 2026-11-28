@@ -29,5 +29,5 @@ document.querySelectorAll<HTMLElement>('[data-marquee]').forEach((el) => {
   const fit = () => el.style.setProperty('--dur', `${Math.max(20, track.scrollWidth / 2 / 70)}s`);
   fit();
   new ResizeObserver(fit).observe(track);
-  new IntersectionObserver(([e]) => el.classList.toggle('is-on', e.isIntersecting)).observe(el);
+  new IntersectionObserver(([e]) => el.classList.toggle('is-off', !e.isIntersecting)).observe(el);
 });
